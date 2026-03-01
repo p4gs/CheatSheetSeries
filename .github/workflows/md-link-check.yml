@@ -6,16 +6,27 @@ on:
     branches:
     - master
 
+permissions:
+  contents: read
+
 jobs:
   link-check:
+    permissions:
+      contents: read  # for actions/checkout to fetch code
+      pull-requests: write  # for thollander/actions-comment-pull-request to comment on PRs
     runs-on: ubuntu-22.04
     env:
       CI: true
     steps:
+    - name: Harden the runner (Audit all outbound calls)
+      uses: step-security/harden-runner@a90bcbc6539c36a85cdfeb73f7e2f433735f215b # v2.15.0
+      with:
+        egress-policy: audit
+
     - name: Setup Action
-      uses: actions/checkout@v3
+      uses: actions/checkout@f43a0e5ff2bd294095638e18286ca9a3d1956744 # v3.6.0
     - name: Setup Node
-      uses: actions/setup-node@v3
+      uses: actions/setup-node@3235b876344d2a9aa001b8d1453c930bba69e610 # v3.9.1
       with:
         node-version: 12.x
     - name: Install dependencies
@@ -35,7 +46,7 @@ jobs:
         echo ::set-output name=links::**Following links are broken:** %0A$links
     - name: Send comment to PR with broken links
       if: failure() && github.event_name == 'pull_request'
-      uses: thollander/actions-comment-pull-request@main
+      uses: thollander/actions-comment-pull-request@e4a76dd2b0a3c2027c3fd84147a67c22ee4c90fa # main
       with:
         message: ${{ steps.brokenlinks.outputs.links }}
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

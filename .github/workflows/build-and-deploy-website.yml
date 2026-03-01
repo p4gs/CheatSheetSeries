@@ -13,14 +13,19 @@ jobs:
       CI: true
       WORKFLOW_GOOGLE_ANALYTICS_KEY: ${{ secrets.GOOGLE_ANALYTICS_KEY }}
     steps:
+    - name: Harden the runner (Audit all outbound calls)
+      uses: step-security/harden-runner@a90bcbc6539c36a85cdfeb73f7e2f433735f215b # v2.15.0
+      with:
+        egress-policy: audit
+
     - name: Setup Action
-      uses: actions/checkout@v1
+      uses: actions/checkout@50fbc622fc4ef5163becd7fab6573eac35f8462e # v1.2.0
     - name: Setup Node
-      uses: actions/setup-node@v2.1.5
+      uses: actions/setup-node@46071b5c7a2e0c34e49c3cb8a0e792e86e18d5ea # v2.1.5
       with:
         node-version: 12.x
     - name: Setup Python
-      uses: actions/setup-python@v2.2.1
+      uses: actions/setup-python@3105fb18c05ddd93efea5f9e0bef7a03a6e9e7df # v2.2.1
       with:
         python-version: '3.x'
     - name: Install Python dependencies
@@ -34,7 +39,7 @@ jobs:
     - name: Test bundle
       run: zip -T bundle.zip
     - name: Upload bundle as artifact
-      uses: actions/upload-artifact@v2.2.2
+      uses: actions/upload-artifact@e448a9b857ee2131e752b06002bf0e093c65e571 # v2.2.2
       with:
         name: Bundle
         path: bundle.zip
@@ -45,8 +50,13 @@ jobs:
     env:
       CI: true
     steps:
+    - name: Harden the runner (Audit all outbound calls)
+      uses: step-security/harden-runner@a90bcbc6539c36a85cdfeb73f7e2f433735f215b # v2.15.0
+      with:
+        egress-policy: audit
+
     - name: Setup Action
-      uses: actions/checkout@v1
+      uses: actions/checkout@50fbc622fc4ef5163becd7fab6573eac35f8462e # v1.2.0
     - name: Install dependencies
       run: sudo apt-get install -y unzip zip
     - name: Switch to offline website (gh-pages) branch
@@ -56,7 +66,7 @@ jobs:
         shopt -s extglob
         rm -rdfv !("CNAME"|"robots.txt"|"_config.yml")
     - name: Download new build from artifact
-      uses: actions/download-artifact@v1
+      uses: actions/download-artifact@18f0f591fbc635562c815484d73b6e8e3980482e # v1.0.0
       with:
         name: Bundle
     - name: Replace bundle with new build
@@ -78,12 +88,12 @@ jobs:
         git add --all .
         git commit -a -m "Deploy the generated website via GitHub Actions"
     - name: Publish the build to gh-pages
-      uses: ad-m/github-push-action@master
+      uses: ad-m/github-push-action@57116acb309081ee57864270b0e3c4cedbe45452 # master
       with:
         github_token: ${{ secrets.GITHUB_TOKEN }}
         branch: gh-pages
     - name: Send update to Slack
-      uses: innocarpe/actions-slack@v1
+      uses: innocarpe/actions-slack@0a7257df6b0ee9c03e24af13ad8b58709c50d3c1 # v1.0.1
       with:
         status: ${{ job.status }}
         success_text: 'Offline website deployment: **success**'
